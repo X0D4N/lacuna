@@ -151,7 +151,7 @@ class Oracle:
         np.savez(path, **d)
 
     @classmethod
-    def load(cls, path: str) -> "Oracle":
+    def load(cls, path: str) -> Oracle:
         z = np.load(path, allow_pickle=False)
         n_layers = int(z["n_layers"])
         o = cls(n_layers, int(z["hidden_dim"]), int(z["n_units"]))

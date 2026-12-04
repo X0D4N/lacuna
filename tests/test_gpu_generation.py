@@ -39,14 +39,14 @@ import struct
 import numpy as np
 import pytest
 
+from lacuna.gguf import GGUFError
 from lacuna.gpu_executor import (
-    GPUModel,
     GPUMemoryError,
+    GPUModel,
     LayerConfig,
     NumpyBackend,
     WeightRef,
 )
-from lacuna.gguf import GGUFError
 
 HIDDEN, FFN, N_HEAD, N_KV, N_LAYER = 32, 64, 4, 2, 2
 HEAD_DIM = HIDDEN // N_HEAD

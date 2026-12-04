@@ -165,7 +165,7 @@ class _Handler(JsonErrors, BaseHTTPRequestHandler):
             pass  # client disconnected mid-stream
 
 
-def serve(engine: "InferenceBackend", host: str = "127.0.0.1", port: int = 8080,
+def serve(engine: InferenceBackend, host: str = "127.0.0.1", port: int = 8080,
           model_id: str = "lacuna-mock") -> None:
     """Start the OpenAI-compatible server (blocking).
 

@@ -130,8 +130,7 @@ def _write_gguf_declared(path, dims, data_bytes):
         name = b"blk.0.big"
         f.write(struct.pack("<Q", len(name)) + name)
         f.write(struct.pack("<I", len(dims)))
-        for d in dims:
-            f.write(struct.pack("<Q", d))
+        f.writelines(struct.pack("<Q", d) for d in dims)
         f.write(struct.pack("<I", 0))    # F32
         f.write(struct.pack("<Q", 0))    # offset
         pos = f.tell()

@@ -88,8 +88,7 @@ from .scheduler import OverlapScheduler
 from .speculate import speculative_generate
 
 _MOCK_VOCAB = (
-    "the quick brown fox jumps over lazy dog and then runs home again with friends "
-    "under bright stars while rivers flow softly through quiet valleys".split()
+    ["the", "quick", "brown", "fox", "jumps", "over", "lazy", "dog", "and", "then", "runs", "home", "again", "with", "friends", "under", "bright", "stars", "while", "rivers", "flow", "softly", "through", "quiet", "valleys"]
 )
 
 

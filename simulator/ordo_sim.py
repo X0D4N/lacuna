@@ -32,7 +32,7 @@ from dataclasses import dataclass
 
 sys.path.insert(0, __file__.rsplit("/", 2)[0])
 
-from lacuna.ordo import UNKNOWN_STATE, OrdoAutomaton, RoutingTrace  # noqa: E402
+from lacuna.ordo import UNKNOWN_STATE, OrdoAutomaton, RoutingTrace
 
 GB = 1e9
 FLOOR_CAP_BYTES = 4.5 * GB

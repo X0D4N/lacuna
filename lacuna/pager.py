@@ -35,7 +35,8 @@ import os
 import struct
 import threading
 from collections import OrderedDict
-from concurrent.futures import ThreadPoolExecutor, wait as _futures_wait
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import wait as _futures_wait
 
 import numpy as np
 
@@ -339,7 +340,7 @@ class PagedWeightStore:
             self._win_f = open(path, "rb")
             self._win_lock = threading.Lock()
         self._lock = threading.Lock()
-        self._cache: "OrderedDict[int, tuple[np.ndarray, int]]" = OrderedDict()
+        self._cache: OrderedDict[int, tuple[np.ndarray, int]] = OrderedDict()
         self._cached_bytes = 0
         self._freq: dict[int, float] = {}
         self._pool = ThreadPoolExecutor(max_workers=prefetch_workers)
@@ -517,7 +518,7 @@ class PagedWeightStore:
             faults += 1
         return faults
 
-    def prefetch(self, indices) -> "PrefetchHandle":
+    def prefetch(self, indices) -> PrefetchHandle:
         """True async prefetch: submit page loads now, return WITHOUT blocking.
 
         Returns a :class:`PrefetchHandle` immediately. Payload loads run on
@@ -567,7 +568,7 @@ class PagedWeightStore:
             )
         return handle
 
-    def _prefetch_done(self, handle: "PrefetchHandle", idx: int, fut) -> None:
+    def _prefetch_done(self, handle: PrefetchHandle, idx: int, fut) -> None:
         """Pool callback: insert a finished prefetch page, or record the
         error. ``bytes_read`` is updated under the lock (see get_page);
         the insert takes its own lock acquisition — locks are never
@@ -582,7 +583,7 @@ class PagedWeightStore:
             self.stats["bytes_read"] += nbytes
         self._insert(idx, arr, nbytes)
 
-    def wait_prefetch(self, handle: "PrefetchHandle", timeout=None) -> int:
+    def wait_prefetch(self, handle: PrefetchHandle, timeout=None) -> int:
         """Block until this batch's payload loads finish (or ``timeout``
         elapses), then return the count of requested pages resident
         afterwards. Eviction-aware and honest: a page evicted between

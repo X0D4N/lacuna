@@ -16,7 +16,8 @@ import struct
 import numpy as np
 import pytest
 
-from lacuna.convert import convert, convert_sharded, main as convert_main
+from lacuna.convert import convert, convert_sharded
+from lacuna.convert import main as convert_main
 from lacuna.pager import PagedWeightStore
 
 # GGUF metadata value types used by the test writers.
@@ -79,8 +80,7 @@ def _write_gguf(path, blobs, kv_entries):
             b = name.encode()
             f.write(struct.pack("<Q", len(b)) + b)
             f.write(struct.pack("<I", len(dims)))
-            for d in dims:
-                f.write(struct.pack("<Q", d))
+            f.writelines(struct.pack("<Q", d) for d in dims)
             f.write(struct.pack("<I", ttype))
             f.write(struct.pack("<Q", off))
             off += len(data)

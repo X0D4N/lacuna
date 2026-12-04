@@ -53,7 +53,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .speculative import NgramDraft  # noqa: F401  (re-exported for callers)
+from .speculative import NgramDraft
 
 __all__ = ["GPUGemmaSpeculativeDecoder", "NgramDraft"]
 

@@ -50,8 +50,8 @@ from __future__ import annotations
 
 import json
 from collections import Counter, defaultdict
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
 
 from .prefetch import _fnv1a_64
 
@@ -89,7 +89,7 @@ class RoutingTrace:
             json.dump(data, fh)
 
     @classmethod
-    def load(cls, path: str) -> "RoutingTrace":
+    def load(cls, path: str) -> RoutingTrace:
         """Corruption-safe: any bad content yields an empty trace."""
         try:
             with open(path, encoding="utf-8") as fh:
@@ -180,7 +180,7 @@ class OrdoAutomaton:
     # ------------------------------------------------------------ training
 
     @classmethod
-    def train(cls, traces: Sequence[RoutingTrace]) -> "OrdoAutomaton":
+    def train(cls, traces: Sequence[RoutingTrace]) -> OrdoAutomaton:
         auto = cls()
         for trace in traces:
             for path in trace.tokens:

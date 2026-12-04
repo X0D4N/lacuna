@@ -6,13 +6,13 @@ import subprocess
 import sys
 import threading
 import urllib.request
+from http.server import ThreadingHTTPServer
 
 import pytest
 
 from lacuna.engine import Engine
 from lacuna.mcp_server import handle as mcp_handle
 from lacuna.server import _Handler
-from http.server import ThreadingHTTPServer
 
 
 def test_one_line_engine_api():

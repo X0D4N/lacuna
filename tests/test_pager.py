@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from lacuna.pager import MAGIC, PagedWeightStore, LacWriter
+from lacuna.pager import MAGIC, LacWriter, PagedWeightStore
 from lacuna.quant import Q2, Q4, TERNARY
 
 

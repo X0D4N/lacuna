@@ -34,7 +34,6 @@ from lacuna.ollama_shim import build_ollama_server
 from lacuna.pull import PullError, _cache_paths, download
 from lacuna.server import _Handler
 
-
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
