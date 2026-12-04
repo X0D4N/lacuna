@@ -12,7 +12,6 @@ import pytest
 
 from lacuna.prefetch import CacheExpertPredictor, NgramPrefetcher, ShadowScorer
 
-
 # ---------------------------------------------------------------------------
 # (a) N-gram prefetch: deterministic and bounded (synthetic token ids)
 # ---------------------------------------------------------------------------

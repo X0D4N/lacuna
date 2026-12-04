@@ -28,9 +28,8 @@ from lacuna import (
     pick_gguf,
     pull,
 )
-from lacuna.hardware import HardwareInfo
 from lacuna.cli import build_parser
-
+from lacuna.hardware import HardwareInfo
 
 # ---------------------------------------------------------------------------
 # Fake HuggingFace Hub (local HTTP server, no real network)

@@ -65,7 +65,7 @@ from __future__ import annotations
 import numpy as np
 
 from .gemma import GemmaModelError, PagedGemma4
-from .speculative import NgramDraft  # noqa: F401  (re-exported for callers)
+from .speculative import NgramDraft
 
 __all__ = ["BatchedGemma4", "GemmaSpeculativeDecoder", "NgramDraft"]
 

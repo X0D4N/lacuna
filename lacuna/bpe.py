@@ -63,7 +63,7 @@ class BPETokenizer:
         self.eos = eos
 
     @classmethod
-    def from_metadata(cls, metadata: dict) -> "BPETokenizer":
+    def from_metadata(cls, metadata: dict) -> BPETokenizer:
         return cls(
             metadata["tokenizer.ggml.tokens"],
             metadata.get("tokenizer.ggml.merges", []),

@@ -14,7 +14,12 @@ Stdlib + numpy only.
 
 __version__ = "0.3.0"
 
-from .buffer import BufferCapacityError, BufferError, PagerBackedBuffer, tiled_exact_matvec
+from .buffer import (
+    BufferCapacityError,
+    BufferError,
+    PagerBackedBuffer,
+    tiled_exact_matvec,
+)
 from .engine import Engine, LacunaEngine
 from .hardware import (
     HardwareInfo,
@@ -26,7 +31,7 @@ from .hardware import (
 )
 from .ollama_shim import InferenceBackend, build_ollama_server, serve_ollama
 from .oracle import Oracle
-from .pager import PagedWeightStore, LacWriter
+from .pager import LacWriter, PagedWeightStore
 from .prefetch import CacheExpertPredictor, NgramPrefetcher, NgramSpec, ShadowScorer
 from .pull import PullError, download, list_gguf_files, pick_gguf, pull
 from .quant import (
@@ -47,7 +52,9 @@ from .speculate import speculative_generate, speculative_tree_generate
 from .warmstart import default_hotset_path, restore_hotset, save_hotset
 
 __all__ = [
-    "__version__",
+    "POLICY_EXACT",
+    "POLICY_EXTREME",
+    "PRECISION_POLICIES",
     "BufferCapacityError",
     "BufferError",
     "CacheExpertPredictor",
@@ -55,6 +62,7 @@ __all__ = [
     "HardwareInfo",
     "HardwareTier",
     "InferenceBackend",
+    "LacWriter",
     "LacunaEngine",
     "NgramPrefetcher",
     "NgramSpec",
@@ -63,11 +71,9 @@ __all__ = [
     "PagedWeightStore",
     "PagerBackedBuffer",
     "PullError",
+    "ShadowScorer",
     "TuneConfig",
-    "LacWriter",
-    "POLICY_EXACT",
-    "POLICY_EXTREME",
-    "PRECISION_POLICIES",
+    "__version__",
     "auto_tune",
     "build_ollama_server",
     "default_hotset_path",
@@ -83,7 +89,6 @@ __all__ = [
     "restore_hotset",
     "roundtrip_max_error",
     "save_hotset",
-    "ShadowScorer",
     "serve_ollama",
     "simulate_overlap",
     "speculative_generate",

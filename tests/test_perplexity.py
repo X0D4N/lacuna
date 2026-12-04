@@ -10,12 +10,11 @@ import math
 import numpy as np
 import pytest
 
-from lacuna import quant as q
-from lacuna.convert import _tier_for
-
 from benchmarks.perplexity import make_corpus
 from benchmarks.perplexity.measure import apply_policy, eval_ppl
 from benchmarks.perplexity.tiny_lm import CONFIG, TinyLM
+from lacuna import quant as q
+from lacuna.convert import _tier_for
 
 SMALL = dict(CONFIG)
 SMALL.update(d_model=32, n_head=2, n_layer=1, d_ff=64, vocab=128, seq=32)

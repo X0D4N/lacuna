@@ -88,7 +88,7 @@ class SPMTokenizer:
             )
 
     @classmethod
-    def from_metadata(cls, metadata: dict) -> "SPMTokenizer":
+    def from_metadata(cls, metadata: dict) -> SPMTokenizer:
         """Build from a GGUF metadata dict. Requires SPM model metadata
         with tokens AND scores; fails loud otherwise. The model tag is
         ``llama`` for most SPM files but ``gemma4`` for real Gemma-4

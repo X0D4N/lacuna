@@ -65,12 +65,12 @@ def default_hotset_path(store_path: str) -> str:
     return store_path + ".hotset"
 
 
-def _fingerprint(store: "PagedWeightStore") -> tuple[int, int, int, int]:
+def _fingerprint(store: PagedWeightStore) -> tuple[int, int, int, int]:
     st = os.stat(store.path)
     return (st.st_size, st.st_mtime_ns, store.n_pages, store.page_size)
 
 
-def save_hotset(store: "PagedWeightStore", cache_path: str) -> dict:
+def save_hotset(store: PagedWeightStore, cache_path: str) -> dict:
     """Snapshot the store's current hot-set to ``cache_path`` (atomic).
 
     Returns ``{"saved": n, "path": cache_path}`` on success, or
@@ -100,7 +100,7 @@ def save_hotset(store: "PagedWeightStore", cache_path: str) -> dict:
         return {"saved": 0, "path": cache_path, "reason": f"{type(e).__name__}: {e}"}
 
 
-def restore_hotset(store: "PagedWeightStore", cache_path: str) -> dict:
+def restore_hotset(store: PagedWeightStore, cache_path: str) -> dict:
     """Restore a saved hot-set into ``store``, validating every page.
 
     Returns ``{"restored": n, "invalidated": m, "reason": ...}``. Never

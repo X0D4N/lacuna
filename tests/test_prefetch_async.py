@@ -13,8 +13,8 @@ import threading
 import numpy as np
 import pytest
 
-from lacuna.pager import PagedWeightStore, LacWriter
 from lacuna.paged_model import PagedQwen2
+from lacuna.pager import LacWriter, PagedWeightStore
 from lacuna.quant import Q2, Q4
 
 

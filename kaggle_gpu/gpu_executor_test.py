@@ -63,7 +63,7 @@ def _ensure_lacuna_on_path(repo_arg: str | None) -> Path:
             return root
         raise SystemExit(f"--repo {root} does not contain lacuna/__init__.py")
     try:
-        import lacuna  # noqa: F401
+        import lacuna
         return Path(lacuna.__file__).resolve().parent.parent
     except ImportError:
         pass
@@ -193,8 +193,16 @@ def main() -> int:
 
     repo = _ensure_lacuna_on_path(args.repo)
     from lacuna import gpu_executor as ge
-    from lacuna.gpu_executor import (GGML_Q4_K, GGML_Q8_0, GPULayer, GPUModel, LayerConfig,
-                                    NumpyBackend, TorchBackend, WeightRef)
+    from lacuna.gpu_executor import (
+        GGML_Q4_K,
+        GGML_Q8_0,
+        GPULayer,
+        GPUModel,
+        LayerConfig,
+        NumpyBackend,
+        TorchBackend,
+        WeightRef,
+    )
 
     results: dict = {"repo": str(repo), "steps": {}}
 

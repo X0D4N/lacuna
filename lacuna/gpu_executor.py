@@ -1867,7 +1867,7 @@ class GPUModel:
                     embed, head, out_norm, layers, tokenizer,
                     eos: int | None = None,
                     vram_budget_bytes: int = 4 * 1024**3,
-                    head_block_rows: int = 8192) -> "GPUModel":
+                    head_block_rows: int = 8192) -> GPUModel:
         """Build from in-memory arrays (synthetic tests, Kaggle
         synthetic generation). ``layers`` is a list of dicts of
         WeightRefs, one per layer."""
@@ -1880,7 +1880,7 @@ class GPUModel:
                         embed, head, out_norm, layers, tokenizer,
                         eos: int | None = None,
                         vram_budget_bytes: int = 4 * 1024**3,
-                        head_block_rows: int = 8192) -> "GPUModel":
+                        head_block_rows: int = 8192) -> GPUModel:
         """Build an MoE model from in-memory arrays (synthetic
         tests). ``layers`` is a list of dicts of WeightRefs plus an
         ``"experts"`` dict keyed (role, e); see
@@ -1899,7 +1899,7 @@ class GPUModel:
                    n_layer: int, store, by_name: dict, tokenizer,
                    eos: int | None = None,
                    vram_budget_bytes: int = 4 * 1024**3,
-                   head_block_rows: int = 8192) -> "GPUModel":
+                   head_block_rows: int = 8192) -> GPUModel:
         """Build from a paged store + GGUF tensor infos. This model
         OWNS the store: :meth:`close` closes it."""
         for required in ("token_embd.weight", "output.weight",
@@ -1920,7 +1920,7 @@ class GPUModel:
                        n_layer: int, store, by_name: dict, arch: str,
                        tokenizer, eos: int | None = None,
                        vram_budget_bytes: int = 4 * 1024**3,
-                       head_block_rows: int = 8192) -> "GPUModel":
+                       head_block_rows: int = 8192) -> GPUModel:
         """Build an MoE model from a paged store + GGUF tensor infos
         (qwen3moe/olmoe). This model OWNS the store: :meth:`close`
         closes it. ``config`` must carry n_experts, top_k, and
@@ -1949,7 +1949,7 @@ class GPUModel:
     def from_gguf(cls, gguf_path: str, backend: Backend | None = None,
                   hot_budget_bytes: int = 256 * 1024 * 1024,
                   vram_budget_bytes: int = 4 * 1024**3,
-                  lac_path: str | None = None) -> "GPUModel":
+                  lac_path: str | None = None) -> GPUModel:
         """Build from a GGUF file: parse the header, convert to .lac
         if missing (like ``PagedQwen2``), open the paged store."""
         import os as _os
@@ -2693,7 +2693,7 @@ class GPUGemmaModel:
                     embed, head, out_norm, layers, tokenizer,
                     eos: int | None = None,
                     vram_budget_bytes: int = 4 * 1024**3,
-                    head_block_rows: int = 8192) -> "GPUGemmaModel":
+                    head_block_rows: int = 8192) -> GPUGemmaModel:
         """Build from in-memory arrays (synthetic tests). ``layers``
         is a list of dicts of WeightRefs, one per layer."""
         source = _DirectGemmaSource(embed, head, out_norm, layers)
@@ -2705,7 +2705,7 @@ class GPUGemmaModel:
                    n_layer: int, store, by_name: dict, tokenizer,
                    eos: int | None = None,
                    vram_budget_bytes: int = 4 * 1024**3,
-                   head_block_rows: int = 8192) -> "GPUGemmaModel":
+                   head_block_rows: int = 8192) -> GPUGemmaModel:
         """Build from a paged store + GGUF tensor infos. This model
         OWNS the store: :meth:`close` closes it."""
         for required in ("token_embd.weight", "output_norm.weight"):
@@ -2744,7 +2744,7 @@ class GPUGemmaModel:
                   hot_budget_bytes: int = 256 * 1024 * 1024,
                   vram_budget_bytes: int = 4 * 1024**3,
                   lac_path: str | None = None,
-                  embed_scale: float | None = None) -> "GPUGemmaModel":
+                  embed_scale: float | None = None) -> GPUGemmaModel:
         """Build from a GGUF file: parse the header, convert to .lac
         if missing (like ``PagedGemma4``), open the paged store. The
         layer pattern, global-KV key, and softcapping keys follow the
@@ -2770,9 +2770,9 @@ class GPUGemmaModel:
                 raise GPUExecutorError(f"required GGUF key {p + key} missing")
         n_layer = int(md[p + "block_count"])
         from .gemma import (
+            GemmaModelError,
             _layer_types_from_metadata,
             resolve_gemma4_kv_geometry,
-            GemmaModelError,
         )
 
         layer_types = _layer_types_from_metadata(md, p, n_layer)

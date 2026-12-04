@@ -18,8 +18,7 @@ import pytest
 
 import lacuna.convert
 from lacuna.convert import convert, convert_sharded
-from lacuna.pull import (PullError, pull, pull_sharded, resolve_shard_set,
-                         shard_info)
+from lacuna.pull import PullError, pull, pull_sharded, resolve_shard_set, shard_info
 from tests.test_convert_sharded import _write_sharded
 
 # lacuna/__init__ rebinds the `lacuna.pull` package attribute to the pull()

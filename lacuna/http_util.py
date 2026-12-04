@@ -50,7 +50,7 @@ class JsonErrors:
     Unsupported-but-common methods get a clean 405 instead of a 501.
     """
 
-    def send_error(self, code, message=None, explain=None):  # noqa: D102
+    def send_error(self, code, message=None, explain=None):
         try:
             self._send_json(
                 {"error": message or "request failed"}, int(code)

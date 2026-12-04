@@ -26,15 +26,15 @@ stdlib + numpy only. No network, no torch, no transformers.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
-from typing import Dict, Iterable, List, Sequence, Set
 
 import numpy as np
 
 __all__ = [
+    "CacheExpertPredictor",
     "NgramPrefetcher",
     "NgramSpec",
-    "CacheExpertPredictor",
     "ShadowScorer",
 ]
 
@@ -91,11 +91,11 @@ class NgramPrefetcher:
     def __init__(self, table_size: int, sizes: tuple = (2, 3), salt: int = 0) -> None:
         self.spec = NgramSpec(table_size=table_size, sizes=tuple(sizes), salt=salt)
 
-    def rows_for(self, token_ids: Sequence[int]) -> Set[int]:
+    def rows_for(self, token_ids: Sequence[int]) -> set[int]:
         """Return the set of embedding row indices in [0, table_size) needed
         for ``token_ids``. Empty input (or no complete n-gram) -> empty set."""
         tokens = [int(t) for t in token_ids]
-        rows: Set[int] = set()
+        rows: set[int] = set()
         for n in self.spec.sizes:
             if len(tokens) < n:
                 continue
@@ -144,7 +144,7 @@ class CacheExpertPredictor:
         self.decay = float(decay)
         self._counters = np.zeros(n_experts, dtype=np.int8)  # 2-bit saturating
         self._trans = np.zeros((n_experts, n_experts), dtype=np.float32)
-        self._last: List[int] | None = None
+        self._last: list[int] | None = None
 
     def observe(self, active_expert_ids: Iterable[int]) -> None:
         """Record the expert set activated by one token. Call once per
@@ -173,7 +173,7 @@ class CacheExpertPredictor:
                     self._trans[p, c] += 1.0
         self._last = sorted(active_set)
 
-    def predict(self, k: int) -> List[int]:
+    def predict(self, k: int) -> list[int]:
         """Return the top-k predicted expert ids for the next token."""
         if k <= 0:
             raise ValueError("k must be positive")
@@ -227,7 +227,7 @@ class ShadowScorer:
 
     def observe_step(
         self, predicted: Iterable[int], actual: Iterable[int]
-    ) -> Dict[str, float]:
+    ) -> dict[str, float]:
         """Record one decode step. Returns this step's stats. Inputs are not
         mutated."""
         p = set(predicted)
@@ -251,7 +251,7 @@ class ShadowScorer:
             "missed_pages": float(missed),
         }
 
-    def report(self) -> Dict[str, float]:
+    def report(self) -> dict[str, float]:
         """Aggregate metrics over all observed steps."""
         if self._steps == 0:
             raise ValueError("no steps observed")

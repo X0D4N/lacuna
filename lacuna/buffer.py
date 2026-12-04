@@ -123,7 +123,7 @@ class PagerBackedBuffer:
         # (O(F) per iteration); the counter makes it O(1).
         self._free_bytes = self.capacity
         self._resident: dict[int, tuple[int, int]] = {}  # page_id -> (offset, nbytes)
-        self._lru: "OrderedDict[int, None]" = OrderedDict()  # eviction order
+        self._lru: OrderedDict[int, None] = OrderedDict()  # eviction order
         self._tensors: dict[str, BufferTensor] = {}
         self.stats = {"allocs": 0, "binds": 0, "faults": 0, "evictions": 0}
 

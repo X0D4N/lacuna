@@ -23,15 +23,14 @@ import pytest
 
 from lacuna.gpu_executor import (
     GPUExecutorError,
-    GPUModel,
     GPUMemoryError,
+    GPUModel,
     LayerConfig,
     NumpyBackend,
     WeightRef,
 )
 from lacuna.moe import PagedMoE
 from tests.test_moe import build_tiny_moe_gguf
-
 
 # ------------------------------------------------------------ helpers
 

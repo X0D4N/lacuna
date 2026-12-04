@@ -14,7 +14,7 @@ import numpy as np
 import pytest
 
 from lacuna import Engine
-from lacuna.pager import PagedWeightStore, LacWriter
+from lacuna.pager import LacWriter, PagedWeightStore
 from lacuna.quant import Q4
 from lacuna.warmstart import default_hotset_path
 
