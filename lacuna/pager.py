@@ -340,7 +340,11 @@ class PagedWeightStore:
             self._tensor_index.setdefault(e["tensor_id"], []).append(e)
 
         if _ON_WINDOWS:
-            self._fd = -1  # os.pread unavailable; reads go through _win_f
+            # os.pread is unavailable, so reads go through _win_f. Close the descriptor opened above
+            # first: overwriting _fd with -1 left it open for the life of the process, which on
+            # Windows kept a handle on the .lac file so it could never be deleted or replaced.
+            os.close(self._fd)
+            self._fd = -1
             self._win_f = open(path, "rb")
             self._win_lock = threading.Lock()
         self._lock = threading.Lock()
