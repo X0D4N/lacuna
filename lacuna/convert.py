@@ -67,6 +67,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+import threading
 import re
 import struct
 import sys
@@ -227,6 +228,10 @@ def _opaque_nbytes(info, infos, data_start: int, fsize: int) -> int:
 # large enough that syscall overhead is negligible.
 _READ_CHUNK = 1 << 26  # 64 MiB
 
+# os.pread exists on Linux and macOS and not on Windows, where the same read is a seek plus a read.
+_HAS_PREAD = hasattr(os, "pread")
+_SEEK_LOCK = threading.Lock()
+
 
 def _pread_full(fd: int, nbytes: int, offset: int) -> bytes:
     """Read exactly ``nbytes`` at ``offset``, looping over short reads.
@@ -241,7 +246,15 @@ def _pread_full(fd: int, nbytes: int, offset: int) -> bytes:
     parts = []
     got = 0
     while got < nbytes:
-        chunk = os.pread(fd, min(nbytes - got, _READ_CHUNK), offset + got)
+        want = min(nbytes - got, _READ_CHUNK)
+        if _HAS_PREAD:
+            chunk = os.pread(fd, want, offset + got)
+        else:
+            # Windows has no os.pread: seek and read instead, under a lock so two threads sharing the descriptor
+            # cannot interleave a seek with someone else's read.
+            with _SEEK_LOCK:
+                os.lseek(fd, offset + got, os.SEEK_SET)
+                chunk = os.read(fd, want)
         if not chunk:
             raise OSError(
                 f"short read at offset {offset + got}: wanted {nbytes} "
