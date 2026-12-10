@@ -72,8 +72,38 @@ def test_bad_oracle_only_costs_speed(tmp_path):
         g, b = good_eng.stats(), bad_eng.stats()
         assert g["exact_guarantee_held"] is True
         assert b["exact_guarantee_held"] is True
+        # No fault-count comparison here: with a budget this large nothing is ever evicted, so exact_faults counts
+        # distinct pages touched and both engines end up touching the same set. Which of the two is a page or two
+        # higher is an accident of how many pages the random masks happened to name, and it flipped between Python
+        # versions in CI (62 against 63). The cost of a bad oracle is measured below, where the budget evicts.
+
+
+def test_bad_oracle_costs_faults_when_the_budget_evicts(tmp_path):
+    """Where the budget cannot hold the working set, a bad oracle must fault more than a good one — and still produce
+    identical tokens. This is the cost half of the claim above, measured in the regime where it is actually true."""
+    p = str(tmp_path / "m.lac")
+    _build_file(p)
+    hw = detect_hardware()
+    budget = 16 * 4096  # 16 of the file's pages: enough to page against, too small to keep everything resident
+    rng = np.random.default_rng(0)
+    with PagedWeightStore(p, hot_budget_bytes=budget) as s_good, \
+         PagedWeightStore(p, hot_budget_bytes=budget) as s_bad:
+        n_pages = s_good.n_pages
+        full = list(range(n_pages))
+
+        def bad_oracle(step):
+            return rng.choice(n_pages, size=max(1, n_pages // 10), replace=False).tolist()
+
+        good_eng = LacunaEngine(hw, store=s_good, exact=True, pages_for_step_fn=lambda step: full)
+        bad_eng = LacunaEngine(hw, store=s_bad, exact=True, pages_for_step_fn=bad_oracle)
+        for prompt in ["hello world", "sparse paging"]:
+            assert bad_eng.generate(prompt, max_tokens=12) == good_eng.generate(prompt, max_tokens=12)
+        g, b = good_eng.stats(), bad_eng.stats()
         assert b["exact_faults"] > g["exact_faults"], (
-            "bad oracle must cost faults (time), never correctness"
+            f"bad oracle must cost faults (time), never correctness: {b['exact_faults']} vs {g['exact_faults']}"
+        )
+        assert g["exact_guarantee_held"] is False and b["exact_guarantee_held"] is False, (
+            "with 16 pages of budget the guarantee cannot hold, and the flag must say so rather than be assumed"
         )
 
 
