@@ -108,13 +108,15 @@ def test_truncate_rollback_equals_fresh_prefill(tmp_path):
         want = m2.forward_all([nxt], 5)
     finally:
         m2.close()
-    if sys.version_info >= (3, 12):
-        # Same inputs, same summation order, same bits: this is the environment's guarantee.
+    if sys.version_info >= (3, 12) and sys.platform != "win32":
+        # Same inputs, same summation order, same bits. This holds on CPython 3.12 on Linux; on
+        # Windows 3.12 the same last-bit difference appears, so bit-identity here is a property of
+        # the environment's arithmetic, not a promise the engine makes across them.
         assert np.array_equal(got, want)
     else:
-        # On 3.10 and 3.11 the two paths sum in a different order and float32 differs in the last
-        # bit (…66134 against …66135). Bit-identity there is an environment property, not something
-        # the engine promises across interpreters, so hold this to the tolerance the engine claims.
+        # Everywhere else the two paths sum in a different order and float32 differs in the last bit
+        # (…66134 against …66135), so hold this to the tolerance the engine claims: the rollback
+        # equals a fresh prefill to 1e-6, which is the guarantee that survives the environment.
         assert np.allclose(got, want, rtol=0, atol=1e-6), (got, want)
 
 
