@@ -89,12 +89,15 @@ def test_bad_oracle_costs_faults_when_the_budget_evicts(tmp_path):
     with PagedWeightStore(p, hot_budget_bytes=budget) as s_good, \
          PagedWeightStore(p, hot_budget_bytes=budget) as s_bad:
         n_pages = s_good.n_pages
-        full = list(range(n_pages))
 
         def bad_oracle(step):
             return rng.choice(n_pages, size=max(1, n_pages // 10), replace=False).tolist()
 
-        good_eng = LacunaEngine(hw, store=s_good, exact=True, pages_for_step_fn=lambda step: full)
+        # The comparison has to hold the number of pages the oracle asks for constant: an oracle that
+        # asks for nothing extra (this one) against one that asks for the same count but at random.
+        # Asking for every page made the "good" engine fault on all of them, which is why the earlier
+        # form of this test passed or failed on scheduling noise rather than on the oracle.
+        good_eng = LacunaEngine(hw, store=s_good, exact=True)
         bad_eng = LacunaEngine(hw, store=s_bad, exact=True, pages_for_step_fn=bad_oracle)
         for prompt in ["hello world", "sparse paging"]:
             assert bad_eng.generate(prompt, max_tokens=12) == good_eng.generate(prompt, max_tokens=12)
