@@ -264,13 +264,17 @@ class PrefetchHandle:
         self._errors_lock = threading.Lock()
 
 
+# Windows needs O_BINARY on a descriptor or the read stops at the first 0x1A and translates CRLF.
+_O_BINARY = getattr(os, "O_BINARY", 0)
+
+
 class PagedWeightStore:
     """Reader with LRU hot-set, EWMA frequency counters, async prefetch."""
 
     def __init__(self, path: str, hot_budget_bytes: int = 6 * 1024**3, prefetch_workers: int = 4):
         self.path = path
         self.hot_budget = int(hot_budget_bytes)
-        self._fd = os.open(path, os.O_RDONLY)
+        self._fd = os.open(path, os.O_RDONLY | _O_BINARY)
         self._file_size = os.fstat(self._fd).st_size
         with open(path, "rb") as f:
             magic, ver = struct.unpack("<4sH", f.read(6))

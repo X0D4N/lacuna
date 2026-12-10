@@ -232,6 +232,10 @@ _READ_CHUNK = 1 << 26  # 64 MiB
 _HAS_PREAD = hasattr(os, "pread")
 _SEEK_LOCK = threading.Lock()
 
+# Windows opens a descriptor in text mode unless O_BINARY is passed: 0x1A reads as end of file and CRLF
+# is translated, so a binary weight blob came back short and the length guard called it corruption.
+_O_BINARY = getattr(os, "O_BINARY", 0)
+
 
 def _pread_full(fd: int, nbytes: int, offset: int) -> bytes:
     """Read exactly ``nbytes`` at ``offset``, looping over short reads.
@@ -397,7 +401,7 @@ def convert(
             f"(split.count={declared}); convert all shards together with "
             f"convert_sharded(), not this file alone"
         )
-    fd = os.open(gguf_path, os.O_RDONLY)
+    fd = os.open(gguf_path, os.O_RDONLY | _O_BINARY)
     try:
         return _convert_parts(
             [(infos, data_start, fd, os.fstat(fd).st_size)],
@@ -594,7 +598,7 @@ def convert_sharded(
     try:
         parts = []
         for r in records:
-            fd = os.open(r["path"], os.O_RDONLY)
+            fd = os.open(r["path"], os.O_RDONLY | _O_BINARY)
             fds.append(fd)
             parts.append((r["infos"], r["data_start"], fd,
                           os.fstat(fd).st_size))
@@ -895,7 +899,7 @@ class StreamingShardConverter:
         try:
             infos, data_start, kv = parse_gguf_header(path, with_kv=True)
             self._validate_shard(path, infos, kv)
-            fd = os.open(path, os.O_RDONLY)
+            fd = os.open(path, os.O_RDONLY | _O_BINARY)
             try:
                 _convert_one_part(
                     self._writer, self._stats, infos, data_start, fd,
