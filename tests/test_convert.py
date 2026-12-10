@@ -97,14 +97,26 @@ def test_convert_survives_short_preads(tmp_path):
     gguf = str(tmp_path / "tiny.gguf")
     spp = str(tmp_path / "tiny.lac")
     _write_fake_gguf(gguf)
-    real_pread = os.pread
+    # Simulate the OS returning short reads. Linux and macOS go through os.pread; Windows has no
+    # os.pread and reads with os.read, so cap whichever one the module actually uses.
+    if hasattr(os, "pread"):
+        real_pread = os.pread
 
-    def capped_pread(fd, n, offset):
-        return real_pread(fd, min(n, 37), offset)
+        def capped_pread(fd, n, offset):
+            return real_pread(fd, min(n, 37), offset)
+
+        capped = mock.patch.object(os, "pread", capped_pread)
+    else:
+        real_read = os.read
+
+        def capped_read(fd, n):
+            return real_read(fd, min(n, 37))
+
+        capped = mock.patch.object(os, "read", capped_read)
 
     for policy in ("exact", "extreme"):
         out = spp + "." + policy
-        with mock.patch.object(os, "pread", capped_pread):
+        with capped:
             stats = convert(gguf, out, page_mb=1, quiet=True,
                             precision_policy=policy)
         assert stats["tensors"] == 2

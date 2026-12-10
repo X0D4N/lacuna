@@ -82,6 +82,8 @@ def stub_server(monkeypatch):
 
 
 def test_backend_satisfies_protocol_and_generates(stub_server, tmp_path):
+    if not os.path.exists("/bin/true"):
+        pytest.skip("/bin/true stands in for llama-server here and Windows has no such binary")
     model = tmp_path / "m.gguf"
     model.write_bytes(b"GGUF")
     be = LlamaServerBackend(
